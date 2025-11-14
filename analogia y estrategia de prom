@@ -1,0 +1,84 @@
+laberinto = [
+    [1,  99, 99, 99, 99, 99, 99, 99, "I"],
+    [1,  1,  99, 99, 99, 1,  99, 99, 99],
+    [99, 1,  99, 1,  1,  1,  99, 99, 99],
+    [99, 1,  99, 1,  99, 1,  99, 99, 99],
+    [99, 1,  99, 1,  99, 1,  99, 1,  99],
+    [99, 1,  1,  1,  1,  1,  1,  1,  99],
+    [99, 99, 99, 99, 99, 99, 99, 1,  99],
+    [99, 99, 99, 99, 99, 99, 99, 1,  99],
+    ["F",1,  99, 99, 99, 99, 99, 1,  99]
+]
+
+N = 9
+energia_inicial = 18
+
+for i in range(N):
+    for j in range(N):
+        if laberinto[i][j] == "I":
+            inicio = (i, j)
+        if laberinto[i][j] == "F":
+            fin = (i, j)
+
+# Matriz solución
+sol = [[0]*N for _ in range(N)]
+
+# Movimientos: izquierda, abajo, arriba, derecha
+movs = [(0,-1), (1,0), (-1,0), (0,1)]
+
+def backtrack(x, y, energia):
+
+    # Si llegamos al final
+    if (x, y) == fin:
+        sol[x][y] = 1
+        return True
+
+    sol[x][y] = 1
+
+    for dx, dy in movs:
+        nx, ny = x + dx, y + dy
+
+        if 0 <= nx < N and 0 <= ny < N:
+
+            celda = laberinto[nx][ny]
+
+            # Prohibido pisar muros
+            if celda == 99:
+                continue
+
+            # Evitar bucles
+            if sol[nx][ny] == 1:
+                continue
+
+            # Cálculo energía
+            nueva_energia = energia
+            if isinstance(celda, int):  # casillas blancas = 1
+                nueva_energia -= celda
+
+            # No avanzar si queda sin energía
+            if nueva_energia < 0:
+                continue
+
+            # Intentar avanzar
+            if backtrack(nx, ny, nueva_energia):
+                return True
+
+    # retroceder
+    sol[x][y] = 0
+    return False
+ 
+print("\nLABERINTO ORIGINAL:")
+for fila in laberinto:
+    print(fila)
+
+existe = backtrack(inicio[0], inicio[1], energia_inicial)
+
+print("\nRESULTADO:")
+if existe:
+    print("✔ ¡Sí existe un camino con la energía disponible!")
+else:
+    print("✘ NO existe un camino con 18 unidades de energía.")
+ 
+print("\nCAMINO ENCONTRADO (1 = camino):")
+for fila in sol:
+    print(fila)
